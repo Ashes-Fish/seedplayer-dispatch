@@ -21,6 +21,7 @@ p{font-size:14px;color:#ffac82;min-height:22px}
 <main>
 <strong>SeedPlayer</strong>
 <h1>元旦摊主工作台</h1>
+<div style="margin:-16px 0 24px;color:#c3c7c9;font-size:14px">进度快照 · 2026-12-28 22:22</div>
 <form><label for="pw">访问密码</label>
 <input id="pw" type="password" required autocomplete="current-password">
 <button>进入工作台</button><p role="status"></p></form>
@@ -28,7 +29,9 @@ p{font-size:14px;color:#ffac82;min-height:22px}
 <script>
 const form=document.querySelector('form'),statusText=form.querySelector('p');
 async function get(name){
-  const res=await fetch(name+'.bin');
+  const res=name==='site'
+    ? await fetch('site.bin?rev=a5650da&t='+Date.now(),{cache:'no-store'})
+    : await fetch(name+'.bin');
   if(!res.ok)throw Error('load');
   return new Uint8Array(await res.arrayBuffer());
 }
