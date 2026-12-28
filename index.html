@@ -30,8 +30,8 @@ p{font-size:14px;color:#ffac82;min-height:22px}
 const form=document.querySelector('form'),statusText=form.querySelector('p');
 async function get(name){
   const res=name==='site'
-    ? await fetch('site.bin?rev=a5650da&t='+Date.now(),{cache:'no-store'})
-    : await fetch(name+'.bin');
+    ? await fetch('site.bin?rev=seats1&t='+Date.now(),{cache:'no-store'})
+    : await fetch(name+'.bin'+(['022','069','071','073'].includes(name)?'?rev=seats1':''));
   if(!res.ok)throw Error('load');
   return new Uint8Array(await res.arrayBuffer());
 }
