@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b181a">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="2027 元旦 SeedPlayer AI 游戏先锋 Party · 杭州文三数字生活街区 A 座 2F，按作品或桌号查找摊位。">
+<title>摊主找桌地图 · SeedPlayer 元旦 AI 游戏先锋 Party</title>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;letter-spacing:0}
+body{margin:0;background:#0b181a;color:#f5fbf8;font:15px/1.45 system-ui,"Microsoft YaHei",sans-serif;--orange:#ff942a;--blue:#61bdff;--line:#354e50;--muted:#aac1bf}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:1070px;margin:auto;padding:16px 16px calc(38px + env(safe-area-inset-bottom))}
+header,.line,.brand,.top,.legend,.row,.search,.actions{display:flex;align-items:center}
+header,.line,.top{justify-content:space-between;gap:8px}
+.brand{font:bold 19px Arial;gap:8px}.brand:before{content:"";width:13px;height:13px;background:var(--orange);clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.share{color:var(--orange);font-weight:700;min-height:36px;font-size:14px}
+h1,h2,p{margin:0}h1{font-size:27px;font-weight:900}h1 small{font:bold 14px Arial;color:var(--orange);white-space:nowrap}
+.meta{font-size:13px;color:var(--muted);margin:3px 0 14px}
+.search{gap:10px;position:relative;margin-bottom:12px}
+input{width:100%;min-width:0;border:1px solid #557171;background:#172a2c;border-radius:7px;padding:12px 40px 12px 14px;font-size:16px}
+input::placeholder{color:#bccfce}input::-webkit-search-cancel-button{display:none}
+#clear{position:absolute;right:0;width:44px;height:44px;font:26px Arial}
+.floor{position:relative;aspect-ratio:1040/700;background:url(floor.png) center/100% 100%}
+.area{position:absolute;transform:translate(-50%,-50%);border-radius:4px;min-width:36px;height:30px;font-weight:900;font-size:14px;padding:0 6px;background:var(--orange);color:#091718;box-shadow:0 2px 0 #894401;white-space:nowrap}
+.area[aria-pressed=true]{background:white;box-shadow:0 0 0 3px #0b181a,0 0 0 6px var(--orange);z-index:3}
+.area.blue[aria-pressed=true]{box-shadow:0 0 0 3px #0b181a,0 0 0 6px var(--blue)}
+.legend{font-size:12px;color:#c1d6d3;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:5px 0 12px}
+.location{font-size:13px;color:var(--muted);line-height:1.55}
+.panel{border-block:1px solid var(--line);padding:12px 0 14px}
+h2{font-size:18px}.line button{font-size:14px;min-height:32px;color:#ffd299}
+.numbers{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:9px auto 0}
+.numbers.extra{width:62.5%;grid-template-columns:repeat(5,1fr);margin-top:5px}
+.seat,.badge{background:var(--orange);color:#0a181a;border-radius:4px;font:bold 15px Arial;padding:0;min-height:37px}
+.seat.blue,.badge.blue{background:var(--blue)}.seat.chosen{box-shadow:inset 0 0 0 2px #0b181a,0 0 0 2px white}
+.seat{min-width:0}.numbers.short{display:flex;gap:6px}.short button{min-width:54px}
+#selected{margin-top:12px;padding:10px 0 0;border-top:1px solid var(--line)}
+#selected b{font-size:17px}#selected p{color:#c3dad6;font-size:14px;margin-top:3px}
+.actions{gap:16px;margin-top:6px;flex-wrap:wrap}
+.actions button{min-height:38px;color:#ffb254;font-size:14px;font-weight:700}
+.top{padding:14px 0 8px}.top span{color:var(--muted);font-size:13px}
+.row{width:100%;text-align:left;gap:12px;border-top:1px solid #284043;padding:12px 0}
+.row:hover,.row.current{background:#193133}
+.badge{min-width:48px;display:grid;place-items:center;min-height:32px}
+.title{flex:1;overflow-wrap:anywhere;font-weight:700}.title small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+.arrow{color:#a7c3c0;font:22px Arial;padding-right:4px}
+.empty{padding:20px 0;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:16px 0}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#fff;color:#0b181a;z-index:10;padding:10px 16px;border-radius:6px;font-weight:700;white-space:nowrap}
+@media(min-width:820px){main{padding:25px}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:start}.left{position:sticky;top:15px}.top{padding-top:0}.area{font-size:16px;height:34px}.search{max-width:520px}.legend{font-size:14px}h1{font-size:33px}}
+@media(max-width:365px){main{padding-inline:10px}.seat{font-size:13px}.area{font-size:12px;min-width:30px;height:25px;padding:0 4px}.meta,.legend{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">SeedPlayer</div><button id="share" class="share">分享地图</button></header>
+<h1>摊位地图 <small>2F / WORLD MAP</small></h1>
+<p class="meta">2027.01.01 · 杭州文三数字生活街区 A 座 2F 游玩街</p>
+<div class="search"><input id="q" type="search" placeholder="搜桌号、作品或团队" aria-label="搜索桌号、作品或团队" enterkeyhint="search"><button id="clear" hidden aria-label="清空搜索">×</button></div>
+<div class="layout">
+<div class="left">
+<div class="floor" id="floor" aria-label="二楼展区地图"></div>
+<div class="legend"><span>① 签到处</span><span>② 签名处</span><span>③ 打卡区</span><span>④ 作品档案</span></div>
+<section class="panel">
+<div class="line"><h2 id="zone"></h2><button id="reset">全部展区</button></div>
+<p class="location" id="direction"></p>
+<div id="seats"></div>
+<div id="selected" hidden aria-live="polite"></div>
+</section>
+</div>
+<section id="directory">
+<div class="top"><h2 id="heading">摊位索引</h2><span id="count"></span></div>
+<div id="list"></div>
+<footer>10:00 前签到布展 · 12:30 前完成调试<br>13:00–18:00 公众试玩 · 桌位以现场指引为准</footer>
+</section>
+</div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const zones=[
+ ['西过道','开发者试玩','扶梯入口旁，靠近 ③ 打卡区。蓝色为新增桌。',20,51.5,[1,2,3,4,5,6,7,8,29,30,31,32,33]],
+ ['A3','高校游戏区','① 签到处旁，扶梯入口右上方。009–012 均为拼桌。',51,26,[9,10,11,12]],
+ ['A5','AI 试玩区','A3 右侧，A11 上方。',78,22,[25,26,27,28]],
+ ['A11','AI 社团区','A5 和东过道之间，靠近 ④ 作品档案。',77,46,[13,14,15,16]],
+ ['东过道','开发者试玩','电梯厅外，A18 右侧。',82,70,[17,18,19,20]],
+ ['A17','游戏工具区','靠近 ④ 作品档案，在 A16 工作坊上侧，紧邻 A18。',52,69,[21,22]],
+ ['A18','游戏工具区','A17 与东过道之间，靠近电梯厅。',65,69,[23,24]]
+];
+const entries=[
+ [1,'42','虚空织机'],[2,'万神奇游','逸兔奇游'],[3,'千变万战','石头飞工作室'],[4,'大叫将军','TIL游戏合作社'],
+ [5,'炼金秘术','Weave'],[6,'游戏二创手作周边工作室','来问问神奇海螺'],[7,'趣玩运动游戏矩阵','趣玩运动'],[8,'Story Crafter',''],
+ [9,'迷途猫 / 寂静园','冷色调工作室'],[9,'数据工',''],[10,'生机验证（aliveCAPTCHA）','baka开发组'],[10,'奶蛙的移动咖啡','阿酸'],
+ [11,'砼核回响','Halfmade'],[11,'保卫夜宵','干饭团'],[12,'下坠果汁','活体薯条'],[12,'断章取义','蓝巫女团队'],
+ [13,'社畜的牛顿第三定律',''],[14,'打电话模拟器',''],[15,'梦游站 / 你想永远活下去吗 / 海子的草原 / 黑雪地','dulalawa'],[16,'借过 Excuse me',''],
+ [17,'缪斯咖啡馆','无糖可乐工作室'],[18,'育仙','绮郁'],[19,'自由变量','矩野工作室'],[20,'当我闭上你的眼睛',''],
+ [21,'Tripo','合作展位'],[22,'OhMyGame','peko/OhMyGame'],[23,'Lightning / 道谓何','涌现互动'],[24,'万象匣','蠕动的纸钞'],
+ [25,'山海','Exworld'],[26,'白蛇之子','守夜人工作室'],[27,'栖霞日记','片川文化'],[28,'缝隙 / TEUM',''],
+ [29,'绝境长城','巴别塔制作组'],[30,'肃正协议','麻薯饼小队'],[31,'湾岸狂飙','做事- makeshit工作室'],[32,'PJSP / 代号：棱镜计划','六分仪工作室'],[33,'暗箱、竞拍+机器人','MK团队']
+];
+const code=n=>String(n).padStart(3,'0');
+const zoneOf=n=>zones.find(z=>z[5].includes(n));
+const norm=s=>s.toLowerCase().replace(/[\s·/：、（）+]/g,'');
+const base=location.href.split(/[?#]/)[0];
+let zone=zones[0],seat=0,all=true,timer;
+function button(text,cls,click){
+ const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=click;return b;
+}
+function say(text){
+ $('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2200);
+}
+async function share(n){
+ const url=base+(n?'#'+code(n):'');
+ const title=n?`SeedPlayer · ${zoneOf(n)[0]} ${code(n)} 桌`:'SeedPlayer · 元旦摊位地图';
+ try{
+   if(navigator.share){await navigator.share({title,text:title,url});return}
+ }catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);say('链接已复制')}catch{prompt('复制链接',url)}
+}
+function pick(n,z,showAll=false){
+ seat=n;zone=z;all=showAll;
+ $('q').value='';$('q').blur();
+ const hash=n?code(n):showAll?'':'zone-'+zones.indexOf(z);
+ history.replaceState(null,'',location.pathname+location.search+(hash?'#'+hash:''));
+ render();window.scrollTo(0,0);
+}
+for(const z of zones){
+ const b=button(z[0],'area',()=>pick(0,z));
+ b.style.left=z[3]+'%';b.style.top=z[4]+'%';
+ b.setAttribute('aria-label',z[0]+' '+z[1]);$('floor').append(b);
+}
+function render(){
+ const q=norm($('q').value);
+ $('clear').hidden=!$('q').value;
+ $('floor').hidden=!!q;
+ document.querySelector('.legend').hidden=!!q;
+ document.querySelector('.panel').hidden=!!q;
+ [...$('floor').children].forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(zones[i]===zone));b.classList.toggle('blue',seat>=29);
+ });
+ $('zone').textContent=zone[0]+' · '+zone[1];
+ $('direction').textContent=zone[2];
+ $('seats').replaceChildren();
+ for(const nums of [zone[5].slice(0,8),zone[5].slice(8)]){
+   if(!nums.length)continue;
+   const line=document.createElement('div');line.className='numbers'+(nums[0]===29?' extra':nums.length<8?' short':'');
+   for(const n of nums){
+     const b=button(code(n),'seat'+(n>=29?' blue':'')+(seat===n?' chosen':''),()=>pick(n,zoneOf(n)));
+     b.setAttribute('aria-pressed',String(seat===n));line.append(b);
+   }
+   $('seats').append(line);
+ }
+ const chosen=entries.filter(([n])=>n===seat);
+ $('selected').hidden=!seat;
+ if(seat){
+   $('selected').innerHTML=`<b>${code(seat)} 桌${chosen.length>1?' · 拼桌':''}</b>${chosen.map(([,t,g])=>`<p>${t}${g?' · '+g:''}</p>`).join('')}<div class="actions"></div>`;
+   $('selected').lastChild.append(button('分享此桌位置','',()=>share(seat)),button('查看同区','',()=>pick(0,zone)));
+ }
+ const results=entries.filter(([n,t,g])=>q?
+   (/^0?\d{2}$/.test(q)&&zoneOf(Number(q))?n===Number(q):
+   (norm(t+' '+g).includes(q)||norm(zoneOf(n)[0]+zoneOf(n)[1]).includes(q)||code(n).startsWith(q)||String(n)===q)):
+   all||zoneOf(n)===zone);
+ if(q)results.sort((a,b)=>Number(b[0]===Number(q))-Number(a[0]===Number(q)));
+ $('heading').textContent=q?'搜索结果':all?'全部摊位':zone[0]+'摊位';
+ $('count').textContent=new Set(results.map(r=>r[0])).size+' 桌';
+ $('list').replaceChildren();
+ for(const [n,t,g] of results){
+   const row=button('','row'+(seat===n?' current':''),()=>pick(n,zoneOf(n)));
+   row.innerHTML=`<span class="badge${n>=29?' blue':''}">${code(n)}</span><span class="title">${t}<small>${zoneOf(n)[0]}${n>=9&&n<=12?' · 拼桌':''}${g?' · '+g:''}</small></span><span class="arrow">›</span>`;
+   $('list').append(row);
+ }
+ if(!results.length)$('list').innerHTML='<p class="empty">没找到摊位，试试作品名或三位桌号。</p>';
+ $('q').onkeydown=e=>{if(e.key==='Enter'&&results.length){const n=results[0][0];pick(n,zoneOf(n))}};
+}
+function route(){
+ const h=location.hash.slice(1),n=Number(h),z=zoneOf(n);
+ const group=/^zone-[0-6]$/.test(h)?zones[Number(h.slice(5))]:null;
+ seat=z?n:0;zone=z||group||zones[0];all=!z&&!group;render();
+}
+$('q').oninput=render;
+$('clear').onclick=()=>{$('q').value='';render();$('q').focus()};
+$('reset').onclick=()=>pick(0,zones[0],true);
+$('share').onclick=()=>share(0);
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
