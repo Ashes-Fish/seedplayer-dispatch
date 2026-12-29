@@ -53,6 +53,18 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 #toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#fff;color:#0b181a;z-index:10;padding:10px 16px;border-radius:6px;font-weight:700;white-space:nowrap}
 @media(min-width:820px){main{padding:25px}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:start}.left{position:sticky;top:15px}.top{padding-top:0}.area{font-size:16px;height:34px}.search{max-width:520px}.legend{font-size:14px}h1{font-size:33px}}
 @media(max-width:365px){main{padding-inline:10px}.seat{font-size:13px}.area{font-size:12px;min-width:30px;height:25px;padding:0 4px}.meta,.legend{font-size:11px}}
+body:has(#arrival[open]){overflow:hidden}
+#arrival{width:min(410px,calc(100% - 28px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:8px;padding:0;background:#102426;color:white;box-shadow:0 12px 50px #0009}
+#arrival::backdrop{background:rgba(2,10,12,.84)}
+#arrival h2{background:var(--orange);color:#091718;padding:14px 18px;font-size:23px;line-height:1.35}
+#arrival h2 small{display:block;font-size:14px;margin-bottom:4px}
+.arrival-body{padding:18px}
+.arrival-body p{font-size:17px;font-weight:600;line-height:1.65}
+.arrival-body strong{color:#ffb551}
+.arrival-map{position:relative;margin:12px 0;aspect-ratio:600/170;background:url(floor.png) left 22.64% / 173.333% auto no-repeat;border-radius:5px}
+.arrival-map b{position:absolute;left:72.17%;top:52%;transform:translate(-50%,-50%);background:var(--orange);color:#091718;border-radius:50%;border:3px solid white;box-shadow:0 0 0 4px #0b181a;display:grid;place-items:center;width:44px;height:44px;font:bold 22px Arial}
+#ack{background:var(--orange);font-size:17px;font-weight:800;color:#091718;width:100%;min-height:50px;border-radius:5px;margin-top:18px}
+@media(max-width:355px){#arrival h2{font-size:20px}.arrival-body p{font-size:16px}}
 </style>
 </head>
 <body>
@@ -79,6 +91,15 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
 </section>
 </div>
 </main>
+<dialog id="arrival" aria-labelledby="arrival-title" aria-describedby="arrival-place arrival-steps">
+  <h2 id="arrival-title"><small>摊主到场提醒</small>先签到、退押金，再落座</h2>
+  <div class="arrival-body">
+    <p id="arrival-place">到场后，请先前往<br><strong>自动扶梯旁的 01 号签到台</strong></p>
+    <div class="arrival-map" aria-hidden="true"><b>01</b></div>
+    <p id="arrival-steps">请在签到台完成签到，<strong>确认押金已退回</strong>后，再到自己的摊位落座。</p>
+    <form method="dialog"><button id="ack" autofocus>我知道了，查看摊位地图</button></form>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -187,6 +208,7 @@ $('reset').onclick=()=>pick(0,zones[0],true);
 $('share').onclick=()=>share(0);
 window.addEventListener('hashchange',route);
 route();
+$('arrival').showModal();
 </script>
 </body>
 </html>
