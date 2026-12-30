@@ -87,11 +87,50 @@ function installLock(id,expires,persisted){
   document.addEventListener('visibilitychange',check);
   setTimeout(()=>lock(true),Math.max(0,expires-Date.now()));
 }
+function installMedia(key){
+  const pending=new Map();
+  async function load(id){
+    const bytes=await openData(key,await get(id),id);
+    return URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
+  }
+  for(const img of document.querySelectorAll('img[data-media]')){
+    const id=img.dataset.media;
+    const wrap=img.closest('.thumb-wrap');
+    const link=wrap.closest('.media-item').querySelector('a[download]');
+    const preview=document.createElement('button');
+    preview.className='btn';
+    preview.textContent='预览图片';
+    wrap.hidden=true;
+    wrap.before(preview);
+    link.href='#';
+    async function request(event){
+      event.preventDefault();
+      if(preview.disabled)return;
+      preview.disabled=true;
+      preview.textContent='正在加载…';
+      try{
+        if(!pending.has(id))pending.set(id,load(id));
+        const url=await pending.get(id);
+        img.src=wrap.dataset.zoom=link.href=url;
+        wrap.hidden=false;
+        preview.remove();
+        link.removeEventListener('click',request);
+        if(event.target===preview)wrap.click();
+        else link.click();
+      }catch{
+        pending.delete(id);
+        preview.disabled=false;
+        preview.textContent='加载失败，重试';
+      }
+    }
+    preview.onclick=request;
+    link.addEventListener('click',request);
+  }
+}
 async function unlock(saved){
   button.disabled=true;
   statusText.textContent='正在验证…';
   let valid=false;
-  const urls=new Map();
   try{
     const data=await get('site');
     let key=saved?.key;
@@ -102,18 +141,8 @@ async function unlock(saved){
     const html=new TextDecoder().decode(await openData(key,data.slice(16),'site'));
     valid=true;
     const login=saved||{key,id:crypto.randomUUID(),expires:Date.now()+lifetime};
-    const pattern=/images\/(\d{3})\.jpg/g;
-    const ids=[...new Set(Array.from(html.matchAll(pattern),m=>m[1]))];
-    const total=ids.length;
-    statusText.textContent='正在加载图片…';
-    await Promise.all(Array.from({length:6},async()=>{
-      while(ids.length){
-        const id=ids.pop();
-        const bytes=await openData(key,await get(id),id);
-        urls.set(id,URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})));
-        statusText.textContent=`正在加载图片 ${urls.size} / ${total}`;
-      }
-    }));
+    // Strip image URLs before the browser's preload scanner sees the document.
+    const light=html.replace(/src="images\/(\d{3})\.jpg"/g,'data-media="$1"');
     input.value='';
     let persisted=true;
     if(saved){
@@ -123,11 +152,11 @@ async function unlock(saved){
       try{await session('save',login)}catch{persisted=false}
     }
     document.open();
-    document.write(html.replace(pattern,(_,id)=>urls.get(id)));
+    document.write(light);
     document.close();
     installLock(login.id,login.expires,persisted);
+    installMedia(key);
   }catch(err){
-    for(const url of urls.values())URL.revokeObjectURL(url);
     if(saved&&!valid&&err.name==='OperationError'){
       await session('clear',saved.id).catch(()=>{});
       statusText.textContent='请重新输入访问密码。';
