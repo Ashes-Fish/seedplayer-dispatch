@@ -6,7 +6,7 @@ const fail = (message,status=400) => { throw Object.assign(new Error(message),{s
 const uid = () => crypto.randomUUID()
 const source = n => ['报名表','预热群','临时登记'].filter((_,i)=>n & (1<<i)).join('、')
 const masked = r => ({
-  id:r.id,name:r.name,source:source(r.sources),entered:r.entered,
+  id:r.id,name:r.name,source:source(r.sources),entered:r.entered,version:r.version,
   phone:r.phone && r.phone.slice(0,3)+'****'+r.phone.slice(-4),
   wx:r.wx && r.wx.slice(0,2)+'***'+r.wx.slice(-2)
 })
@@ -79,40 +79,63 @@ async function route(req,env){
     return {}
   }
   if(path==='/stats'){
-    const stats=await sql(`SELECT count(*) total,count(entered) entered,count(CASE WHEN sources & 4 AND entered IS NOT NULL THEN 1 END) walk FROM guests`).first()
+    const stats=await sql(`SELECT count(*) total,count(entered) entered,count(CASE WHEN sources & 4 AND entered IS NOT NULL THEN 1 END) walk FROM guests WHERE review IS NULL`).first()
     return {...session,...stats}
   }
   if(path==='/search'){
     const q=clean(data.q).toLowerCase(), p=phone(q)
     if(!mobile.test(p) && !handle.test(q)) fail('请输入完整微信号或手机号')
-    const r=await sql('SELECT * FROM guests WHERE phone=? OR wx=?',p,q).first()
+    const r=await sql('SELECT * FROM guests WHERE (phone=? OR wx=?) AND linked IS NULL',p,q).first()
+    if(r?.review)fail('该记录待管理员复核，暂不可放行',409)
     return {guest:r?masked(r):null}
   }
   const stamp=new Date().toISOString()
   if(path==='/enter'){
-    const r=await sql('UPDATE guests SET entered=?,operator=? WHERE id=? AND entered IS NULL RETURNING *',stamp,operator,data.id).first()
+    const r=await sql('UPDATE guests SET entered=?,operator=? WHERE id=? AND version=? AND review IS NULL AND entered IS NULL RETURNING *',stamp,operator,data.id,data.version).first()
     if(!r) fail('已核销或记录不存在，请重新查询',409)
     return masked(r)
   }
   if(path==='/walk'){
     const {name,phone,wx}=normalize(data)
-    const r=await sql('INSERT INTO guests VALUES(?,?,?,?,4,?,?) ON CONFLICT DO NOTHING RETURNING *',uid(),name,phone,wx,stamp,operator).first()
+    const r=await sql('INSERT INTO guests(id,name,phone,wx,sources,entered,operator) VALUES(?,?,?,?,4,?,?) ON CONFLICT DO NOTHING RETURNING *',uid(),name,phone,wx,stamp,operator).first()
     if(!r) fail('该联系方式已有记录，请返回核验',409)
     return masked(r)
   }
   if(role!=='admin') fail('仅管理员可操作',403)
+  if(path==='/list'){
+    const {results}=await sql(`SELECT id,name,phone,wx,sources,entered,review,version FROM guests
+      WHERE linked IS NULL ORDER BY review IS NULL,name,id`).all()
+    return {rows:results.map(r=>({...r,source:source(r.sources)}))}
+  }
+  if(path==='/edit'){
+    const {name,phone,wx}=normalize(data)
+    const r=await sql(`UPDATE OR IGNORE guests SET name=?,phone=?,wx=?,review=NULL,version=version+1,editor=?
+      WHERE id=? AND version=? AND linked IS NULL RETURNING id`,name,phone,wx,operator,data.id,data.version).first()
+    if(!r) fail('联系方式重复或名单已变化，请刷新后核对',409)
+    return r
+  }
+  if(path==='/link'){
+    const r=await sql(`UPDATE guests SET linked=?,phone=NULL,wx=NULL,editor=?,version=version+1
+      WHERE id=? AND version=? AND review IS NOT NULL AND linked IS NULL
+      AND EXISTS(SELECT 1 FROM guests t WHERE t.id=? AND t.version=? AND t.review IS NULL
+        AND (t.phone IS NULL OR guests.phone IS NULL OR t.phone=guests.phone)
+        AND (t.wx IS NULL OR guests.wx IS NULL OR t.wx=guests.wx)) RETURNING id`,
+      data.target,operator,data.id,data.version,data.target,data.targetVersion).first()
+    if(!r)fail('联系方式冲突或名单已变化，请刷新后核对',409)
+    return r
+  }
   if(path==='/undo'){
     const r=await sql('UPDATE guests SET entered=NULL,operator=? WHERE id=? AND entered=? RETURNING id',operator,data.id,data.entered).first()
     if(!r) fail('状态已变更，请重新查询',409)
     return {}
   }
   if(path==='/export'){
-    const {results}=await sql('SELECT * FROM guests ORDER BY name,id').all()
-    return {rows:results.map(r=>[r.name,r.phone,r.wx,source(r.sources),r.entered?'已入场':'未入场',r.entered,r.entered?r.operator:''])}
+    const {results}=await sql('SELECT * FROM guests WHERE linked IS NULL ORDER BY name,id').all()
+    return {rows:results.map(r=>[r.name,r.phone,r.wx,source(r.sources),r.review?'待复核':r.entered?'已入场':'未入场',r.entered,r.entered?r.operator:'',r.review])}
   }
   if(path==='/import'){
     if(![1,2].includes(data.bit)||!Array.isArray(data.rows)||!data.rows.length||data.rows.length>1500) fail('每批 1 至 1500 行')
-    const {results}=await sql('SELECT id,name,phone,wx,sources FROM guests').all()
+    const {results}=await sql('SELECT id,name,phone,wx,sources FROM guests WHERE review IS NULL').all()
     const {changed,...report}=merge(results,data.rows,data.bit)
     if(data.save===true && changed.length){
       // One atomic statement; never replace an existing check-in or overwrite a concurrent contact edit.
@@ -120,7 +143,7 @@ async function route(req,env){
         SELECT value->>'$.id',value->>'$.name',value->>'$.phone',value->>'$.wx',value->>'$.sources'
         FROM json_each(?) WHERE true ON CONFLICT(id) DO UPDATE SET
         phone=coalesce(guests.phone,excluded.phone),wx=coalesce(guests.wx,excluded.wx),
-        sources=guests.sources | excluded.sources,
+        sources=guests.sources | excluded.sources,version=guests.version+1,
         name=CASE WHEN guests.phone<>excluded.phone OR guests.wx<>excluded.wx THEN NULL ELSE guests.name END`,
         JSON.stringify(changed)).run()
     }

@@ -5,7 +5,8 @@ import worker from './worker.mjs'
 
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
-db.prepare('INSERT INTO guests VALUES(?,?,?,?,3,NULL,NULL)').run(crypto.randomUUID(),'演示游客','13800000000','demo_01')
+db.prepare('INSERT INTO guests(id,name,phone,wx,sources) VALUES(?,?,?,?,3)').run(crypto.randomUUID(),'演示游客','13800000000','demo_01')
+db.prepare('INSERT INTO guests(id,name,sources,review) VALUES(?,?,2,?)').run(crypto.randomUUID(),'演示群友','补录微信号或手机号')
 function stmt(sql,values=[]){
   const q=db.prepare(sql)
   return {
