@@ -1,0 +1,12 @@
+name = "seedplayer-gate-2027"
+main = "worker.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+ORIGIN = "https://ashes-fish.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "seedplayer-gate-2027"
+database_id = "REPLACE_WITH_D1_ID"
