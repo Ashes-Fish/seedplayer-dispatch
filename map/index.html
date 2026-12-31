@@ -32,6 +32,14 @@ input::placeholder{color:#bccfce}input::-webkit-search-cancel-button{display:non
 .legend{font-size:12px;color:#c1d6d3;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:5px 0 12px}
 .location{font-size:13px;color:var(--muted);line-height:1.55}
 .panel{border-block:1px solid var(--line);padding:12px 0 14px}
+details{border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
+summary{cursor:pointer;color:#ffb551;font-weight:700;font-size:16px;padding:12px 0}
+details p{margin-bottom:10px}
+details strong{color:#ffd299}
+details dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+details dt{color:var(--blue);font-variant-numeric:tabular-nums}
+details dd{margin:0}
+.left:has(details[open]){position:static}
 h2{font-size:18px}.line button{font-size:14px;min-height:32px;color:#ffd299}
 .numbers{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:9px auto 0}
 .numbers.extra{width:62.5%;grid-template-columns:repeat(5,1fr);margin-top:5px}
@@ -61,6 +69,7 @@ body:has(#arrival[open]){overflow:hidden}
 .arrival-body{padding:18px}
 .arrival-body p{font-size:17px;font-weight:600;line-height:1.65}
 .arrival-body strong{color:#ffb551}
+.arrival-body p+p{margin-top:8px}
 .arrival-map{position:relative;margin:12px 0;aspect-ratio:600/170;background:url(floor.png) left 22.64% / 173.333% auto no-repeat;border-radius:5px}
 .arrival-map b{position:absolute;left:72.17%;top:52%;transform:translate(-50%,-50%);background:var(--orange);color:#091718;border-radius:50%;border:3px solid white;box-shadow:0 0 0 4px #0b181a;display:grid;place-items:center;width:44px;height:44px;font:bold 22px Arial}
 #ack{background:var(--orange);font-size:17px;font-weight:800;color:#091718;width:100%;min-height:50px;border-radius:5px;margin-top:18px}
@@ -82,21 +91,40 @@ body:has(#arrival[open]){overflow:hidden}
 <p class="location" id="direction"></p>
 <div id="seats"></div>
 <div id="selected" hidden aria-live="polite"></div>
+<details>
+  <summary>摊主须知 · 成就册打勾规则</summary>
+  <dl>
+    <dt>10:30–12:30</dt><dd>签到、退押金、设备复检</dd>
+    <dt>12:30–13:00</dt><dd>开场准备</dd>
+    <dt>13:00–17:00</dt><dd>接待试玩，完成体验后给玩家成就册打勾</dd>
+    <dt>16:45</dt><dd>最后一轮试玩，提醒摊主准备收摊</dd>
+    <dt>17:00–17:15</dt><dd>断电收摊，公用物料留在原处</dd>
+  </dl>
+  <p><strong>现场协助：</strong>设备问题请在微信群联系卢周扬或大雄。</p>
+  <p><strong>收摊报备：</strong>在摊主群内回复「作品名＋桌号＋已撤」。</p>
+  <p><strong>成就册打勾规则</strong></p>
+  <p>玩家完成体验后，请在成就册对应位置打勾，同一项目只计一次。</p>
+  <p>完成 <strong>10 个不同项目</strong>，即可凭成就册前往二楼入口服务台兑换 Tripo 算力积分。</p>
+  <p>每人限兑一次，先到先得，发完即止。17:00 截止。</p>
+</details>
 </section>
 </div>
 <section id="directory">
 <div class="top"><h2 id="heading">摊位索引</h2><span id="count"></span></div>
 <div id="list"></div>
-<footer>10:00 前签到布展 · 12:30 前完成调试<br>13:00–18:00 公众试玩 · 桌位以现场指引为准</footer>
+<footer>10:30–12:30 摊主签到 · 13:00–17:00 公众试玩<br>17:00 闭展收摊 · 桌位以现场指引为准</footer>
 </section>
 </div>
 </main>
 <dialog id="arrival" aria-labelledby="arrival-title" aria-describedby="arrival-place arrival-steps">
   <h2 id="arrival-title"><small>摊主到场提醒</small>先签到、退押金，再落座</h2>
   <div class="arrival-body">
-    <p id="arrival-place">到场后，请先前往<br><strong>自动扶梯旁的 01 号签到台</strong></p>
+    <p id="arrival-place">请于 <strong>10:30–12:30</strong> 前往<strong>自动扶梯旁的 01 号签到台</strong>，完成签到并确认押金退回。</p>
     <div class="arrival-map" aria-hidden="true"><b>01</b></div>
-    <p id="arrival-steps">请在签到台完成签到，<strong>确认押金已退回</strong>后，再到自己的摊位落座。</p>
+    <div id="arrival-steps">
+      <p>在摊主群内回复「作品名＋桌号＋已到」。</p>
+      <p>请在 12:30 前完成设备复检，午餐自行解决。</p>
+    </div>
     <form method="dialog"><button id="ack" autofocus>我知道了，查看摊位地图</button></form>
   </div>
 </dialog>
